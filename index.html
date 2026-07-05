@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pausepoint — Notice before you scroll</title>
+<style>
+  :root {
+    --mocha: #A5856F;
+    --mocha-dark: #8a6c58;
+    --sky: #A0D4E0;
+    --grey: #F2F0EA;
+    --ink: #2B2620;
+    --sage: #8FA888;
+    --font-display: 'Montserrat', 'Inter', sans-serif;
+    --font-body: 'Open Sans', 'Roboto', sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--grey);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.6;
+  }
+
+  a { color: var(--mocha-dark); }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--ink);
+    color: var(--grey);
+    padding: 0.75rem 1rem;
+    z-index: 100;
+  }
+  .skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
+  :focus-visible {
+    outline: 3px solid var(--sky);
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0 0 0.5rem;
+  }
+
+  h1 { font-size: clamp(2rem, 5vw + 1rem, 3.25rem); }
+  h2 { font-size: clamp(1.4rem, 2vw + 1rem, 2rem); }
+  h3 { font-size: clamp(1.1rem, 1vw + 0.9rem, 1.3rem); font-weight: 600; }
+
+  p { margin: 0 0 1rem; }
+
+  .container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1.25rem;
+  }
+
+  /* Header + Nav */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--grey);
+    border-bottom: 1px solid rgba(43,38,32,0.08);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--ink);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .logo span { color: var(--mocha-dark); }
+
+  .nav-toggle {
+    background: none;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .nav-toggle span {
+    display: block;
+    width: 20px;
+    height: 2px;
+    background: var(--ink);
+  }
+
+  nav {
+    display: none;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0 1.25rem 1rem;
+  }
+  nav.open { display: flex; }
+  nav a {
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 600;
+    padding: 0.5rem 0;
+  }
+
+  @media (min-width: 768px) {
+    .nav-toggle { display: none; }
+    nav {
+      display: flex !important;
+      flex-direction: row;
+      gap: 1.75rem;
+      padding: 0;
+    }
+  }
+
+  /* Hero */
+  .hero {
+    padding: 3rem 0 2.5rem;
+  }
+  .hero .eyebrow {
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    color: var(--mocha-dark);
+    margin-bottom: 0.75rem;
+    display: inline-block;
+  }
+  .hero p.lead {
+    max-width: 46ch;
+    font-size: 1.05rem;
+  }
+
+  .btn {
+    display: inline-block;
+    background: var(--mocha);
+    color: #fff;
+    font-family: var(--font-body);
+    font-weight: 600;
+    text-decoration: none;
+    padding: 0.85rem 1.6rem;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .btn:hover { background: var(--mocha-dark); transform: translateY(-1px); }
+  @media (prefers-reduced-motion: reduce) {
+    .btn { transition: none; }
+    .btn:hover { transform: none; }
+  }
+
+  /* Intent Check demo — signature element */
+  .intent-check {
+    margin-top: 2.25rem;
+    background: #fff;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 8px 24px rgba(43,38,32,0.08);
+    max-width: 460px;
+  }
+  .intent-check h3 { margin-bottom: 0.25rem; }
+  .intent-check p.hint { font-size: 0.9rem; color: #5a5248; margin-bottom: 1rem; }
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+  }
+  .chip {
+    background: var(--grey);
+    border: 2px solid transparent;
+    border-radius: 999px;
+    padding: 0.5rem 1rem;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .chip:hover { border-color: var(--sky); }
+  .chip[aria-pressed="true"] {
+    background: var(--sky);
+    border-color: var(--sky);
+  }
+  .intent-response {
+    min-height: 3rem;
+    background: var(--grey);
+    border-left: 4px solid var(--sage);
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .intent-response.empty { color: #8a8177; font-style: italic; }
+
+  /* Content grid section */
+  .content-section { padding: 2.5rem 0; }
+  .content-section > .container > h2 { margin-bottom: 0.35rem; }
+  .section-intro { max-width: 55ch; color: #4a4338; margin-bottom: 1.75rem; }
+
+  .layout-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 14px rgba(43,38,32,0.06);
+  }
+  .card .step-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--sky);
+    font-weight: 700;
+    font-family: var(--font-display);
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  aside.sidebar {
+    background: var(--ink);
+    color: var(--grey);
+    border-radius: 14px;
+    padding: 1.75rem;
+  }
+  aside.sidebar h3 { color: #fff; }
+  aside.sidebar .stat {
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--sky);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+  aside.sidebar .stat-block { margin-bottom: 1.25rem; }
+  aside.sidebar .stat-block p { margin: 0; font-size: 0.9rem; color: #d8d3c8; }
+
+  @media (min-width: 768px) {
+    .card-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (min-width: 1024px) {
+    .layout-grid {
+      grid-template-columns: 2fr 1fr;
+      align-items: start;
+    }
+  }
+
+  footer {
+    background: var(--ink);
+    color: var(--grey);
+    padding: 2rem 0;
+    margin-top: 2rem;
+  }
+  .footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+  }
+  footer a { color: var(--sky); }
+  @media (min-width: 768px) {
+    .footer-inner {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<a href="#main" class="skip-link">Skip to content</a>
+
+<header>
+  <div class="header-inner">
+    <a href="#main" class="logo" aria-label="Pausepoint home">🌿<span>Pausepoint</span></a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <nav id="siteNav" aria-label="Primary">
+    <a href="#how-it-works">How it works</a>
+    <a href="#why">Why it matters</a>
+    <a href="#footer">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow">Built for teens, works for anyone</span>
+      <h1>Notice the urge to scroll — before it takes over.</h1>
+      <p class="lead">Pausepoint isn't another blocker you'll ignore in a week. It's a two-second check-in that helps you catch the mindless open, right as it happens.</p>
+      <a href="#how-it-works" class="btn">See how it works</a>
+
+      <div class="intent-check">
+        <h3>Try the Intent Check</h3>
+        <p class="hint">Tap what's true right now — this is the exact prompt Pausepoint shows before a scroll session.</p>
+        <div class="chip-row" role="group" aria-label="Reasons for opening the app">
+          <button class="chip" data-response="Bored is valid — but scrolling rarely fixes it. Try a 2-minute stretch instead?">Bored</button>
+          <button class="chip" data-response="Good — go straight to the message, then you're free to close it.">Checking a message</button>
+          <button class="chip" data-response="Killing time is honest. Want a 5-minute timer instead, so it stays time you chose?">Killing time</button>
+        </div>
+        <p class="intent-response empty" id="intentResponse" aria-live="polite">Your response will appear here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section" id="how-it-works">
+    <div class="container">
+      <div class="layout-grid">
+        <div>
+          <h2>How Pausepoint works</h2>
+          <p class="section-intro">Three small moments, not one big restriction.</p>
+          <div class="card-grid">
+            <article class="card">
+              <span class="step-label">1</span>
+              <h3>Pause</h3>
+              <p>Before a flagged app opens, a two-second check-in appears — no lockout, just a beat of awareness.</p>
+            </article>
+            <article class="card">
+              <span class="step-label">2</span>
+              <h3>Reflect</h3>
+              <p>Weekly patterns show when and why you scroll most, so the habit becomes visible instead of automatic.</p>
+            </article>
+            <article class="card">
+              <span class="step-label">3</span>
+              <h3>Replace</h3>
+              <p>If the urge is really just restlessness, Pausepoint offers a 60-second swap — no shame, just an option.</p>
+            </article>
+          </div>
+        </div>
+
+        <aside class="sidebar" id="why" aria-label="Why it matters">
+          <h3>Why it matters</h3>
+          <div class="stat-block">
+            <span class="stat">7.4 hrs</span>
+            <p>average daily screen time reported globally in 2025</p>
+          </div>
+          <div class="stat-block">
+            <span class="stat">2 sec</span>
+            <p>is all a real intent-check needs to interrupt an automatic open</p>
+          </div>
+          <div class="stat-block">
+            <span class="stat">0 ads</span>
+            <p>Pausepoint stays funded by families and schools, not advertisers</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="footer">
+  <div class="container footer-inner">
+    <p>© 2026 Pausepoint. A DecodeLabs Full Stack Project 1 build.</p>
+    <p><a href="mailto:decodelabs.tech@gmail.com">decodelabs.tech@gmail.com</a></p>
+  </div>
+</footer>
+
+<script>
+  const navToggle = document.getElementById('navToggle');
+  const siteNav = document.getElementById('siteNav');
+
+  navToggle.addEventListener('click', () => {
+    const isOpen = siteNav.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  siteNav.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      if (window.innerWidth < 768) {
+        siteNav.classList.remove('open');
+        navToggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+
+  const chips = document.querySelectorAll('.chip');
+  const responseEl = document.getElementById('intentResponse');
+
+  chips.forEach(chip => {
+    chip.addEventListener('click', () => {
+      chips.forEach(c => c.setAttribute('aria-pressed', 'false'));
+      chip.setAttribute('aria-pressed', 'true');
+      responseEl.textContent = chip.dataset.response;
+      responseEl.classList.remove('empty');
+    });
+  });
+</script>
+
+</body>
+</html>
